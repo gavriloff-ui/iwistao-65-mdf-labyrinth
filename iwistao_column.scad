@@ -36,6 +36,8 @@ view = "assembly";          // "assembly", "parts", or "exploded"
 show_driver = true;
 show_path = false;
 explode = 18;
+pair = true;                // render a stereo pair in assembly view
+pair_gap = 80;
 
 // ---------- Helpers ----------
 module panel_box(x,y,z,at=[0,0,0], c=[0.68,0.50,0.16]) {
@@ -185,7 +187,11 @@ module one_part(n) {
     if (n>=7 && n<=12) shelf(n-7);
 }
 
-if (view=="assembly") assembled();
+if (view=="assembly") {
+    assembled();
+    if (pair)
+        translate([2*W+pair_gap,0,0]) mirror([1,0,0]) assembled();
+}
 if (view=="exploded") exploded_assembly();
 if (view=="parts") {
     if (part==0) parts_layout();
