@@ -21,6 +21,10 @@ driver_cutout = 144;       // through hole, typical 6.5" IWISTAO value
 driver_recess = 168;       // rebate diameter
 driver_recess_depth = 4;
 driver_z = 205;
+// Generic recessed terminal cup; verify against the purchased part later.
+terminal_w = 75;
+terminal_h = 55;
+terminal_z = 42;
 
 // Six internal shelves form a folded left/right labyrinth.
 // Their centre spacing and end clearances define the acoustic path.
@@ -75,13 +79,8 @@ module flat_panel(w,h,holes=false) {
 // ---------- The 12 MDF parts ----------
 // 01/02 side panels
 module side_panel() {
-    difference() {
-        square([D,H]);
-        // Shallow visual dado marks. On the real CNC these can be routed
-        // as 8 mm deep dados after checking the chosen assembly method.
-        for (z=shelf_z)
-            translate([board,z-3]) square([D-2*board,6]);
-    }
+    // Plain rectangular side: all internal panels are glued butt-jointed.
+    square([D,H]);
 }
 
 // 03 front baffle, 04 rear panel, 05 top, 06 bottom
@@ -93,7 +92,13 @@ module front_panel() {
     }
 }
 
-module rear_panel() { square([W,H]); }
+module rear_panel() {
+    difference() {
+        square([W,H]);
+        translate([W/2-terminal_w/2,terminal_z])
+            square([terminal_w,terminal_h]);
+    }
+}
 module horizontal_panel() { square([W,D]); }
 
 // 07..12 shelves. They alternate left and right openings, making a
@@ -120,7 +125,11 @@ module assembled() {
             translate([W/2,board/2,driver_z])
                 rotate([90,0,0]) cylinder(h=board+2,d=driver_cutout,center=true);
         }
-        translate([0,D-board,0]) cube([W,board,H]);        // rear 04
+        difference() {                                     // rear 04
+            translate([0,D-board,0]) cube([W,board,H]);
+            translate([W/2-terminal_w/2,D-board-1,terminal_z])
+                cube([terminal_w,board+2,terminal_h]);
+        }
         translate([0,0,H-board]) cube([W,D,board]);        // top 05
         translate([0,0,0]) cube([W,D,board]);              // bottom 06
     }
@@ -130,17 +139,10 @@ module assembled() {
         z = shelf_z[i];
         if (i % 2 == 0)
             color([0.74,0.55,0.18])
-                translate([end_gap,board,z]) cube([W-2*end_gap,D-2*board,board]);
+                translate([0,board,z]) cube([W-end_gap,D-2*board,board]);
         else
             color([0.74,0.55,0.18])
-                translate([end_gap,board,z]) cube([W-2*end_gap,D-2*board,board]);
-        // Short closing blocks force the alternating turn at each end.
-        if (i % 2 == 0)
-            color([0.74,0.55,0.18])
-                translate([0,board,z]) cube([end_gap, D-2*board, board]);
-        else
-            color([0.74,0.55,0.18])
-                translate([W-end_gap,board,z]) cube([end_gap,D-2*board,board]);
+                translate([end_gap,board,z]) cube([W-end_gap,D-2*board,board]);
     }
 
     if (show_driver) driver_model();
