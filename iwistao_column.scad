@@ -101,16 +101,17 @@ module rear_panel() {
 }
 module horizontal_panel() { square([W,D]); }
 
-// 07..12 shelves. They alternate left and right openings, making a
-// front-to-back folded path instead of a sealed stack of plates.
+// 07..12 shelves. They fit between the side panels and alternate
+// left/right openings, making a folded path.
 module shelf(n) {
-    // Shelf is represented in top view as W x D. End blocks leave an opening.
+    // Shelf is represented in top view between the 16 mm side panels.
     difference() {
-        square([W,D]);
+        square([shelf_width,D-2*board]);
         if (n % 2 == 0)
-            translate([W-end_gap,board]) square([end_gap+1,D-2*board]);
+            translate([shelf_width-end_gap,-1])
+                square([end_gap+1,D-2*board+2]);
         else
-            translate([-1,board]) square([end_gap+1,D-2*board]);
+            translate([-1,-1]) square([end_gap+1,D-2*board+2]);
     }
 }
 
@@ -139,10 +140,12 @@ module assembled() {
         z = shelf_z[i];
         if (i % 2 == 0)
             color([0.74,0.55,0.18])
-                translate([0,board,z]) cube([W-end_gap,D-2*board,board]);
+                translate([board,board,z])
+                    cube([shelf_width-end_gap,D-2*board,board]);
         else
             color([0.74,0.55,0.18])
-                translate([end_gap,board,z]) cube([W-end_gap,D-2*board,board]);
+                translate([board+end_gap,board,z])
+                    cube([shelf_width-end_gap,D-2*board,board]);
     }
 
     if (show_driver) driver_model();
@@ -160,7 +163,7 @@ module exploded_assembly() {
         z=shelf_z[i];
         color([0.74,0.55,0.18])
             translate([end_gap,board-i*explode,z])
-                cube([W-2*end_gap,D-2*board,board]);
+                cube([shelf_width-end_gap,D-2*board,board]);
     }
 }
 
